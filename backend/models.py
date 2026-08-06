@@ -32,3 +32,38 @@ class TenantPreferences(BaseModel):
     furnished_mandatory: bool = False
     workplace_distance_mandatory: bool = False
     hospital_distance_mandatory: bool = False
+
+class PropertyRecommendation(BaseModel):
+    property_id: int
+    property_name: str
+    city: str
+    locality: str
+    monthly_rent: float
+    bedrooms: int
+    bathrooms: int
+    workplace_distance_km: float
+    hospital_distance_km: float
+    furnished: bool
+    parking: bool
+    lift: bool
+    wheelchair_access: bool
+
+    suitability_score: int
+    recommendation_status: str
+    matched_requirements: list[str]
+    missing_requirements: list[str]
+    rejection_reasons: list[str]
+    suggested_changes: list[str]
+    failed_mandatory_count: int
+    warnings: list[str]
+
+
+class RecommendationResponse(BaseModel):
+    message: str
+    total_properties_checked: int
+    eligible_properties_count: int
+    rejected_properties_count: int
+    best_matches: list[PropertyRecommendation]
+    eligible_properties: list[PropertyRecommendation]
+    closest_alternatives: list[PropertyRecommendation]
+    rejected_properties: list[PropertyRecommendation]
