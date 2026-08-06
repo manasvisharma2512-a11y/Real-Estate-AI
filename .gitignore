@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/git rm -r --cached .idea
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Pytest cache
+.pytest_cache/
+
+# PyCharm project files
+.idea/
+
+# Environment files
+.env
