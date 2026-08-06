@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-import pandas as pd
+
+from backend.property_repository import get_all_properties
 
 from backend.models import TenantPreferences
 from backend.recommendation_service import recommend_properties
@@ -29,9 +30,8 @@ def save_tenant_preferences(preferences: TenantPreferences):
 
 @app.get("/properties")
 def get_properties():
-    properties = pd.read_csv("data/properties.csv")
+    properties = get_all_properties()
     return properties.to_dict(orient="records")
-
 
 @app.post("/tenant/recommendations")
 def get_property_recommendations(preferences: TenantPreferences):

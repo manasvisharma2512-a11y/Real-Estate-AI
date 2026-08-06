@@ -247,7 +247,11 @@ def test_lift_suggestion_is_returned():
         ]
     )
 
-    with patch("backend.main.pd.read_csv", return_value=test_properties):
+    with patch(
+            "backend.recommendation_service.get_all_properties",
+            return_value=test_properties
+    ):
+
         response = client.post(
             "/tenant/recommendations",
             json={

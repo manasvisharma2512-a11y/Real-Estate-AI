@@ -1,9 +1,9 @@
-import pandas as pd
 
+from backend.property_repository import get_all_properties
 from backend.models import TenantPreferences
 
 def recommend_properties(preferences: TenantPreferences):
-    properties = pd.read_csv("data/properties.csv")
+    properties = get_all_properties()
 
     recommendations = []
 
