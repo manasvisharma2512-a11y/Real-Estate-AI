@@ -1,0 +1,283 @@
+from fastapi.testclient import TestClient
+
+from backend.main import app
+from unittest.mock import patch
+import pandas as pd
+
+
+client = TestClient(app)
+
+
+def test_recommendations_endpoint_returns_success():
+    response = client.post(
+        "/tenant/recommendations",
+        json={
+            "city": "Bengaluru",
+            "monthly_budget": 30000,
+            "bedrooms": 2,
+            "workplace_location": "Whitefield",
+            "maximum_workplace_distance_km": 5,
+            "preferred_hospital": "Manipal Hospital",
+            "maximum_hospital_distance_km": 3,
+            "furnished_required": True,
+            "parking_required": True,
+            "lift_required": True,
+            "wheelchair_access_required": False,
+            "budget_mandatory": True,
+            "bedrooms_mandatory": True,
+            "parking_mandatory": True,
+            "lift_mandatory": True,
+            "furnished_mandatory": True,
+            "workplace_distance_mandatory": True,
+            "hospital_distance_mandatory": True,
+        },
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert response_data["total_properties_checked"] == 5
+    assert "eligible_properties" in response_data
+    assert "rejected_properties" in response_data
+    assert "closest_alternatives" in response_data
+
+def test_rejected_property_contains_suggested_changes():
+        response = client.post(
+            "/tenant/recommendations",
+            json={
+                "city": "Bengaluru",
+                "monthly_budget": 20000,
+                "bedrooms": 2,
+                "workplace_location": "Whitefield",
+                "maximum_workplace_distance_km": 5,
+                "preferred_hospital": "Manipal Hospital",
+                "maximum_hospital_distance_km": 3,
+                "furnished_required": True,
+                "parking_required": True,
+                "lift_required": True,
+                "wheelchair_access_required": False,
+                "budget_mandatory": True,
+                "bedrooms_mandatory": True,
+                "parking_mandatory": True,
+                "lift_mandatory": True,
+                "furnished_mandatory": True,
+                "workplace_distance_mandatory": True,
+                "hospital_distance_mandatory": True,
+            },
+        )
+
+        assert response.status_code == 200
+
+        response_data = response.json()
+        closest_alternative = response_data["closest_alternatives"][0]
+
+        assert closest_alternative["recommendation_status"] == "Rejected"
+        assert len(closest_alternative["suggested_changes"]) > 0
+
+def test_hospital_distance_suggestion_is_returned():
+            response = client.post(
+                "/tenant/recommendations",
+                json={
+                    "city": "Bengaluru",
+                    "monthly_budget": 40000,
+                    "bedrooms": 2,
+                    "workplace_location": "Whitefield",
+                    "maximum_workplace_distance_km": 20,
+                    "preferred_hospital": "Manipal Hospital",
+                    "maximum_hospital_distance_km": 1,
+                    "furnished_required": False,
+                    "parking_required": False,
+                    "lift_required": False,
+                    "wheelchair_access_required": False,
+                    "budget_mandatory": True,
+                    "bedrooms_mandatory": True,
+                    "parking_mandatory": False,
+                    "lift_mandatory": False,
+                    "furnished_mandatory": False,
+                    "workplace_distance_mandatory": False,
+                    "hospital_distance_mandatory": True,
+                },
+            )
+
+            assert response.status_code == 200
+
+            response_data = response.json()
+            first_alternative = response_data["closest_alternatives"][0]
+
+            assert any(
+                "hospital distance" in suggestion.lower()
+                for suggestion in first_alternative["suggested_changes"]
+            )
+
+
+def test_furnishing_suggestion_is_returned():
+    response = client.post(
+        "/tenant/recommendations",
+        json={
+            "city": "Bengaluru",
+            "monthly_budget": 30000,
+            "bedrooms": 2,
+            "workplace_location": "Whitefield",
+            "maximum_workplace_distance_km": 20,
+            "preferred_hospital": "Manipal Hospital",
+            "maximum_hospital_distance_km": 10,
+            "furnished_required": True,
+            "parking_required": False,
+            "lift_required": False,
+            "wheelchair_access_required": False,
+            "budget_mandatory": True,
+            "bedrooms_mandatory": True,
+            "parking_mandatory": False,
+            "lift_mandatory": False,
+            "furnished_mandatory": True,
+            "workplace_distance_mandatory": False,
+            "hospital_distance_mandatory": False,
+        },
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    city_comfort_homes = next(
+        property_item
+        for property_item in response_data["rejected_properties"]
+        if property_item["property_name"] == "City Comfort Homes"
+    )
+
+    assert any(
+        "furnishing" in suggestion.lower()
+        or "unfurnished" in suggestion.lower()
+        for suggestion in city_comfort_homes["suggested_changes"]
+    )
+
+def test_parking_suggestion_is_returned():
+        response = client.post(
+            "/tenant/recommendations",
+            json={
+                "city": "Bengaluru",
+                "monthly_budget": 40000,
+                "bedrooms": 2,
+                "workplace_location": "Whitefield",
+                "maximum_workplace_distance_km": 20,
+                "preferred_hospital": "Manipal Hospital",
+                "maximum_hospital_distance_km": 10,
+                "furnished_required": False,
+                "parking_required": True,
+                "lift_required": False,
+                "wheelchair_access_required": False,
+                "budget_mandatory": True,
+                "bedrooms_mandatory": True,
+                "parking_mandatory": True,
+                "lift_mandatory": False,
+                "furnished_mandatory": False,
+                "workplace_distance_mandatory": False,
+                "hospital_distance_mandatory": False,
+            },
+        )
+
+        assert response.status_code == 200
+
+        response_data = response.json()
+
+        peaceful_heights = next(
+            property_item
+            for property_item in response_data["rejected_properties"]
+            if property_item["property_name"] == "Peaceful Heights"
+        )
+
+        assert any(
+            "parking" in suggestion.lower()
+            for suggestion in peaceful_heights["suggested_changes"]
+      )
+def test_wheelchair_access_suggestion_is_returned():
+    response = client.post(
+        "/tenant/recommendations",
+        json={
+            "city": "Bengaluru",
+            "monthly_budget": 40000,
+            "bedrooms": 2,
+            "workplace_location": "Whitefield",
+            "maximum_workplace_distance_km": 20,
+            "preferred_hospital": "Manipal Hospital",
+            "maximum_hospital_distance_km": 10,
+            "furnished_required": False,
+            "parking_required": False,
+            "lift_required": False,
+            "wheelchair_access_required": True,
+            "budget_mandatory": True,
+            "bedrooms_mandatory": True,
+            "parking_mandatory": False,
+            "lift_mandatory": False,
+            "furnished_mandatory": False,
+            "workplace_distance_mandatory": False,
+            "hospital_distance_mandatory": False,
+        },
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    rejected_property = response_data["rejected_properties"][0]
+
+    assert any(
+        "wheelchair" in suggestion.lower()
+        for suggestion in rejected_property["suggested_changes"]
+    )
+def test_lift_suggestion_is_returned():
+    test_properties = pd.DataFrame(
+        [
+            {
+                "property_id": 99,
+                "property_name": "Test No Lift Home",
+                "city": "Bengaluru",
+                "locality": "Test Area",
+                "monthly_rent": 25000,
+                "bedrooms": 2,
+                "bathrooms": 2,
+                "workplace_distance_km": 5,
+                "hospital_distance_km": 3,
+                "furnished": True,
+                "parking": True,
+                "lift": False,
+                "wheelchair_access": True,
+            }
+        ]
+    )
+
+    with patch("backend.main.pd.read_csv", return_value=test_properties):
+        response = client.post(
+            "/tenant/recommendations",
+            json={
+                "city": "Bengaluru",
+                "monthly_budget": 40000,
+                "bedrooms": 2,
+                "workplace_location": "Whitefield",
+                "maximum_workplace_distance_km": 20,
+                "preferred_hospital": "Manipal Hospital",
+                "maximum_hospital_distance_km": 10,
+                "furnished_required": False,
+                "parking_required": False,
+                "lift_required": True,
+                "wheelchair_access_required": False,
+                "budget_mandatory": True,
+                "bedrooms_mandatory": True,
+                "parking_mandatory": False,
+                "lift_mandatory": True,
+                "furnished_mandatory": False,
+                "workplace_distance_mandatory": False,
+                "hospital_distance_mandatory": False,
+            },
+        )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+    rejected_property = response_data["rejected_properties"][0]
+
+    assert any(
+        "lift" in suggestion.lower()
+        for suggestion in rejected_property["suggested_changes"]
+    )

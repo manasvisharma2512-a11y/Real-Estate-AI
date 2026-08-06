@@ -1,0 +1,6 @@
+property_id,property_name,city,locality,monthly_rent,bedrooms,bathrooms,workplace_distance_km,hospital_distance_km,furnished,parking,lift,wheelchair_access
+1,Green View Apartment,Bengaluru,Whitefield,28000,2,2,6,3,true,true,true,false
+2,Lake Side Residency,Bengaluru,Marathahalli,32000,2,2,8,4,true,true,true,true
+3,City Comfort Homes,Bengaluru,KR Puram,24000,2,1,11,2,false,true,true,false
+4,Sunrise Residency,Bengaluru,Indiranagar,38000,2,2,12,5,true,true,true,true
+5,Peaceful Heights,Bengaluru,Whitefield,30000,2,2,4,6,true,false,true,false
