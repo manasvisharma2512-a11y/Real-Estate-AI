@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-
+from unittest.mock import patch
 from backend.main import app
 from unittest.mock import patch
 import pandas as pd
@@ -291,3 +291,36 @@ def test_lift_suggestion_is_returned():
         "lift" in suggestion.lower()
         for suggestion in rejected_property["suggested_changes"]
     )
+def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
+    with patch(
+        "backend.recommendation_service.get_all_properties",
+        side_effect=ValueError(
+            "Properties file is missing required columns: monthly_rent"
+        )
+    ):
+        response = client.post(
+            "/tenant/recommendations",
+            json={
+                "city": "Bengaluru",
+                "monthly_budget": 30000,
+                "bedrooms": 2,
+                "workplace_location": "Whitefield",
+                "maximum_workplace_distance_km": 10,
+                "preferred_hospital": "Manipal Hospital",
+                "maximum_hospital_distance_km": 5,
+                "furnished_required": False,
+                "parking_required": False,
+                "lift_required": False,
+                "wheelchair_access_required": False,
+                "budget_mandatory": True,
+                "bedrooms_mandatory": True,
+                "parking_mandatory": False,
+                "lift_mandatory": False,
+                "furnished_mandatory": False,
+                "workplace_distance_mandatory": False,
+                "hospital_distance_mandatory": False
+            }
+        )
+
+    assert response.status_code == 500
+    assert "missing required columns" in response.json()["detail"].lower()

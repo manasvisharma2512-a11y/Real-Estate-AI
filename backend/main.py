@@ -47,6 +47,14 @@ def get_properties():
     response_model=RecommendationResponse
 )
 def get_property_recommendations(preferences: TenantPreferences):
-    return recommend_properties(preferences)
+    try:
+        return recommend_properties(preferences)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        ) from error
+
+
 
 
