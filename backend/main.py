@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from backend.property_repository import get_all_properties
 
@@ -33,8 +33,14 @@ def save_tenant_preferences(preferences: TenantPreferences):
     response_model=list[Property]
 )
 def get_properties():
-    properties = get_all_properties()
-    return properties.to_dict(orient="records")
+    try:
+        properties = get_all_properties()
+        return properties.to_dict(orient="records")
+    except ValueError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=str(error)
+        ) from error
 
 @app.post(
     "/tenant/recommendations",

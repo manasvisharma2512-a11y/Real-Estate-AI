@@ -62,4 +62,23 @@ def test_get_all_properties_raises_error_when_column_is_missing():
 
     assert "missing required columns" in str(error.value).lower()
 
+def test_properties_endpoint_returns_clear_error_for_invalid_csv():
+    invalid_properties = pd.DataFrame(
+        [
+            {
+                "property_id": 1,
+                "property_name": "Test Property",
+                "city": "Bengaluru",
+            }
+        ]
+    )
+
+    with patch(
+        "backend.property_repository.pd.read_csv",
+        return_value=invalid_properties
+    ):
+        response = client.get("/properties")
+
+    assert response.status_code == 500
+    assert "missing required columns" in response.json()["detail"].lower()
 
