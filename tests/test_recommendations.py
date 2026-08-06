@@ -6,7 +6,13 @@ import pandas as pd
 
 
 client = TestClient(app)
+def test_home_endpoint_is_running():
+    response = client.get("/")
 
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "Real Estate AI backend is running successfully"
+    }
 
 def test_recommendations_endpoint_returns_success():
     response = client.post(
