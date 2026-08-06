@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from backend.property_repository import get_all_properties
 
-from backend.models import RecommendationResponse, TenantPreferences
+from backend.models import Property, RecommendationResponse, TenantPreferences
 from backend.recommendation_service import recommend_properties
 
 
@@ -28,7 +28,10 @@ def save_tenant_preferences(preferences: TenantPreferences):
     }
 
 
-@app.get("/properties")
+@app.get(
+    "/properties",
+    response_model=list[Property]
+)
 def get_properties():
     properties = get_all_properties()
     return properties.to_dict(orient="records")

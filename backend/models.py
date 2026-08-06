@@ -67,3 +67,18 @@ class RecommendationResponse(BaseModel):
     eligible_properties: list[PropertyRecommendation]
     closest_alternatives: list[PropertyRecommendation]
     rejected_properties: list[PropertyRecommendation]
+
+class Property(BaseModel):
+    property_id: int
+    property_name: str
+    city: str
+    locality: str
+    monthly_rent: float
+    bedrooms: int
+    bathrooms: int
+    workplace_distance_km: float
+    hospital_distance_km: float
+    furnished: bool
+    parking: bool
+    lift: bool
+    wheelchair_access: bool
