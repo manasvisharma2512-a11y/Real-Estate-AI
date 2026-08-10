@@ -9,7 +9,7 @@ from backend.property_repository import get_all_properties
 from backend.recommendation_service import recommend_properties
 
 
-router = APIRouter()
+router = APIRouter(prefix="/api/v1")
 
 
 @router.get("/")

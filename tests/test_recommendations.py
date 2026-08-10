@@ -1,13 +1,13 @@
-from fastapi.testclient import TestClient
 from unittest.mock import patch
-from backend.main import app
-from unittest.mock import patch
-import pandas as pd
 
+import pandas as pd
+from fastapi.testclient import TestClient
+
+from backend.main import app
 
 client = TestClient(app)
 def test_home_endpoint_is_running():
-    response = client.get("/")
+    response = client.get("/api/v1/")
 
     assert response.status_code == 200
     assert response.json() == {
@@ -16,7 +16,7 @@ def test_home_endpoint_is_running():
 
 def test_recommendations_endpoint_returns_success():
     response = client.post(
-        "/tenant/recommendations",
+        "/api/v1/tenant/recommendations",
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -50,7 +50,7 @@ def test_recommendations_endpoint_returns_success():
 
 def test_rejected_property_contains_suggested_changes():
         response = client.post(
-            "/tenant/recommendations",
+            "/api/v1/tenant/recommendations",
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 20000,
@@ -83,7 +83,7 @@ def test_rejected_property_contains_suggested_changes():
 
 def test_hospital_distance_suggestion_is_returned():
             response = client.post(
-                "/tenant/recommendations",
+                "/api/v1/tenant/recommendations",
                 json={
                     "city": "Bengaluru",
                     "monthly_budget": 40000,
@@ -119,7 +119,7 @@ def test_hospital_distance_suggestion_is_returned():
 
 def test_furnishing_suggestion_is_returned():
     response = client.post(
-        "/tenant/recommendations",
+        "/api/v1/tenant/recommendations",
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -160,7 +160,7 @@ def test_furnishing_suggestion_is_returned():
 
 def test_parking_suggestion_is_returned():
         response = client.post(
-            "/tenant/recommendations",
+            "/api/v1/tenant/recommendations",
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 40000,
@@ -199,7 +199,7 @@ def test_parking_suggestion_is_returned():
       )
 def test_wheelchair_access_suggestion_is_returned():
     response = client.post(
-        "/tenant/recommendations",
+        "/api/v1/tenant/recommendations",
         json={
             "city": "Bengaluru",
             "monthly_budget": 40000,
@@ -259,7 +259,7 @@ def test_lift_suggestion_is_returned():
     ):
 
         response = client.post(
-            "/tenant/recommendations",
+            "/api/v1/tenant/recommendations",
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 40000,
@@ -299,7 +299,7 @@ def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
         )
     ):
         response = client.post(
-            "/tenant/recommendations",
+            "/api/v1/tenant/recommendations",
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 30000,
@@ -324,3 +324,4 @@ def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
 
     assert response.status_code == 500
     assert "missing required columns" in response.json()["detail"].lower()
+

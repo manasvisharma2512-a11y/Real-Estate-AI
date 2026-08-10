@@ -31,7 +31,7 @@ def test_get_all_properties_returns_expected_columns():
     assert expected_columns.issubset(set(properties.columns))
 
 def test_properties_endpoint_returns_property_list():
-    response = client.get("/properties")
+    response = client.get("/api/v1/properties")
 
     assert response.status_code == 200
 
@@ -77,7 +77,7 @@ def test_properties_endpoint_returns_clear_error_for_invalid_csv():
         "backend.property_repository.pd.read_csv",
         return_value=invalid_properties
     ):
-        response = client.get("/properties")
+        response = client.get("/api/v1/properties")
 
     assert response.status_code == 500
     assert "missing required columns" in response.json()["detail"].lower()
