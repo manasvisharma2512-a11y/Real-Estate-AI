@@ -1,0 +1,44 @@
+from pathlib import Path
+import json
+
+
+TENANT_SEARCH_HISTORY_FILE = Path("data/tenant_search_history.json")
+
+
+def save_tenant_search(search_data: dict):
+    TENANT_SEARCH_HISTORY_FILE.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    if TENANT_SEARCH_HISTORY_FILE.exists():
+        with TENANT_SEARCH_HISTORY_FILE.open(
+            "r",
+            encoding="utf-8"
+        ) as input_file:
+            search_history = json.load(input_file)
+    else:
+        search_history = []
+
+    search_history.append(search_data)
+
+    json_text = json.dumps(
+        search_history,
+        indent=2
+    )
+
+    TENANT_SEARCH_HISTORY_FILE.write_text(
+        json_text,
+        encoding="utf-8"
+    )
+
+
+def get_tenant_search_history():
+    if not TENANT_SEARCH_HISTORY_FILE.exists():
+        return []
+
+    json_text = TENANT_SEARCH_HISTORY_FILE.read_text(
+        encoding="utf-8"
+    )
+
+    return json.loads(json_text)

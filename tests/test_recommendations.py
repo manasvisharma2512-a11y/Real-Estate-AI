@@ -325,3 +325,12 @@ def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
     assert response.status_code == 500
     assert "missing required columns" in response.json()["detail"].lower()
 
+def test_tenant_search_history_endpoint_returns_saved_searches():
+    response = client.get("/api/v1/tenant/search-history")
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert "search_history" in response_data
+    assert isinstance(response_data["search_history"], list)

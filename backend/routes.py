@@ -1,3 +1,7 @@
+from backend.tenant_repository import (
+    get_tenant_search_history,
+    save_tenant_search,
+)
 from fastapi import APIRouter, HTTPException
 
 from backend.models import (
@@ -25,6 +29,11 @@ def save_tenant_preferences(preferences: TenantPreferences):
         "message": "Tenant preferences received successfully",
         "preferences": preferences
     }
+@router.get("/tenant/search-history")
+def get_search_history():
+    return {
+        "search_history": get_tenant_search_history()
+    }
 
 
 @router.get(
@@ -48,6 +57,7 @@ def get_properties():
 )
 def get_property_recommendations(preferences: TenantPreferences):
     try:
+        save_tenant_search(preferences.model_dump())
         return recommend_properties(preferences)
     except ValueError as error:
         raise HTTPException(
