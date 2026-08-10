@@ -3,6 +3,11 @@ from backend.tenant_repository import (
     get_tenant_search_history,
     save_tenant_search,
 )
+from backend.favorite_repository import (
+    delete_favorite,
+    get_favorites,
+    save_favorite,
+)
 
 from fastapi import APIRouter, HTTPException
 
@@ -78,3 +83,38 @@ def get_property_recommendations(preferences: TenantPreferences):
             status_code=500,
             detail=str(error)
         ) from error
+
+@router.get("/tenant/favorites")
+def get_tenant_favorites():
+    return {
+        "favorites": get_favorites()
+    }
+@router.delete("/tenant/favorites/{property_id}")
+def remove_tenant_favorite(property_id: int):
+    deleted = delete_favorite(property_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Property is not in favorites"
+        )
+
+    return {
+        "message": "Property removed from favorites successfully",
+        "property_id": property_id
+    }
+
+@router.post("/tenant/favorites/{property_id}")
+def add_tenant_favorite(property_id: int):
+    saved = save_favorite(property_id)
+
+    if not saved:
+        raise HTTPException(
+            status_code=409,
+            detail="Property is already in favorites"
+        )
+
+    return {
+        "message": "Property added to favorites successfully",
+        "property_id": property_id
+    }

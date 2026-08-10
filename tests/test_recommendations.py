@@ -416,3 +416,23 @@ def test_delete_tenant_search_history_item():
         assert delete_response.json()["message"] == (
             "Tenant search deleted successfully"
         )
+def test_add_property_to_favorites():
+    response = client.post(
+        "/api/v1/tenant/favorites/1"
+    )
+
+    assert response.status_code in (200, 409 )
+
+def test_remove_property_from_favorites():
+    client.post(
+        "/api/v1/tenant/favorites/2"
+    )
+
+    response = client.delete(
+        "/api/v1/tenant/favorites/2"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == (
+        "Property removed from favorites successfully"
+    )
