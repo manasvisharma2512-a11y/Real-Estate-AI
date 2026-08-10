@@ -334,3 +334,41 @@ def test_tenant_search_history_endpoint_returns_saved_searches():
 
     assert "search_history" in response_data
     assert isinstance(response_data["search_history"], list)
+def test_saved_search_contains_id_and_timestamp():
+    response = client.post(
+        "/api/v1/tenant/recommendations",
+        json={
+            "city": "Bengaluru",
+            "monthly_budget": 30000,
+            "bedrooms": 2,
+            "workplace_location": "Whitefield",
+            "maximum_workplace_distance_km": 5,
+            "preferred_hospital": "Manipal Hospital",
+            "maximum_hospital_distance_km": 3,
+            "furnished_required": True,
+            "parking_required": True,
+            "lift_required": True,
+            "wheelchair_access_required": False,
+            "budget_mandatory": True,
+            "bedrooms_mandatory": True,
+            "parking_mandatory": True,
+            "lift_mandatory": True,
+            "furnished_mandatory": True,
+            "workplace_distance_mandatory": True,
+            "hospital_distance_mandatory": True
+        }
+    )
+
+    assert response.status_code == 200
+
+    history_response = client.get(
+        "/api/v1/tenant/search-history"
+    )
+
+    assert history_response.status_code == 200
+
+    search_history = history_response.json()["search_history"]
+    latest_search = search_history[-1]
+
+    assert "search_id" in latest_search
+    assert "created_at" in latest_search
