@@ -47,3 +47,26 @@ def get_tenant_search_history():
     )
 
     return json.loads(json_text)
+def delete_tenant_search(search_id: str):
+    search_history = get_tenant_search_history()
+
+    updated_history = [
+        search
+        for search in search_history
+        if search.get("search_id") != search_id
+    ]
+
+    if len(updated_history) == len(search_history):
+        return False
+
+    json_text = json.dumps(
+        updated_history,
+        indent=2
+    )
+
+    TENANT_SEARCH_HISTORY_FILE.write_text(
+        json_text,
+        encoding="utf-8"
+    )
+
+    return True

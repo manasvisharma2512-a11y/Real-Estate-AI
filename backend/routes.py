@@ -1,7 +1,9 @@
 from backend.tenant_repository import (
+    delete_tenant_search,
     get_tenant_search_history,
     save_tenant_search,
 )
+
 from fastapi import APIRouter, HTTPException
 
 from backend.models import (
@@ -34,7 +36,19 @@ def get_search_history():
     return {
         "search_history": get_tenant_search_history()
     }
+@router.delete("/tenant/search-history/{search_id}")
+def delete_search_history_item(search_id: str):
+    deleted = delete_tenant_search(search_id)
 
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Tenant search not found"
+        )
+
+    return {
+        "message": "Tenant search deleted successfully"
+    }
 
 @router.get(
     "/properties",
