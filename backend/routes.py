@@ -1,5 +1,5 @@
 from backend.models import UserRegistration
-from backend.security import hash_password
+from backend.security import hash_password, verify_password
 from backend.user_repository import create_user, get_user_by_email
 from backend.tenant_repository import (
     delete_tenant_search,
@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException
 from backend.models import (
     Property,
     RecommendationResponse,
+    UserLogin,
     TenantPreferences,
 )
 from backend.property_repository import get_all_properties
@@ -144,3 +145,29 @@ def register_user(user: UserRegistration):
         "email": user.email
     }
 
+@router.post("/users/login")
+def login_user(user: UserLogin):
+    existing_user = get_user_by_email(user.email)
+
+    if existing_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    password_is_valid = verify_password(
+        user.password,
+        existing_user["password_hash"]
+    )
+
+    if not password_is_valid:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "message": "Login successful",
+        "user_id": existing_user["user_id"],
+        "email": existing_user["email"]
+    }

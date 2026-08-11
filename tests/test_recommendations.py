@@ -483,3 +483,30 @@ def test_user_registration():
     assert response_data["email"] == "newuser@example.com"
     assert response_data["user_id"] is not None
 
+def test_user_login():
+    register_response = client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "loginuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    assert register_response.status_code == 200
+
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "loginuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    assert login_response.status_code == 200
+
+    response_data = login_response.json()
+
+    assert response_data["message"] == "Login successful"
+    assert response_data["email"] == "loginuser@example.com"
+    assert response_data["user_id"] is not None
+
