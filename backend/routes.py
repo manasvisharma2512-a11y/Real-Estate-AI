@@ -1,5 +1,5 @@
 from backend.models import UserRegistration
-from backend.security import hash_password, verify_password
+from backend.security import create_access_token,hash_password, verify_password
 from backend.user_repository import create_user, get_user_by_email
 from backend.tenant_repository import (
     delete_tenant_search,
@@ -159,6 +159,10 @@ def login_user(user: UserLogin):
         user.password,
         existing_user["password_hash"]
     )
+    access_token = create_access_token(
+        existing_user["user_id"],
+        existing_user["email"],
+    )
 
     if not password_is_valid:
         raise HTTPException(
@@ -168,6 +172,8 @@ def login_user(user: UserLogin):
 
     return {
         "message": "Login successful",
+        "access_token": access_token,
+        "token_type": "bearer",
         "user_id": existing_user["user_id"],
-        "email": existing_user["email"]
+        "email": existing_user["email"],
     }

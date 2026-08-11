@@ -509,4 +509,7 @@ def test_user_login():
     assert response_data["message"] == "Login successful"
     assert response_data["email"] == "loginuser@example.com"
     assert response_data["user_id"] is not None
+    assert "access_token" in response_data
+    assert response_data["token_type"] == "bearer"
+
 
