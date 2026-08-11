@@ -1,72 +1,83 @@
-from pathlib import Path
 import json
 from datetime import datetime, timezone
 from uuid import uuid4
 
-TENANT_SEARCH_HISTORY_FILE = Path("data/tenant_search_history.json")
+from backend.database import get_database_connection
 
 
 def save_tenant_search(search_data: dict):
-    TENANT_SEARCH_HISTORY_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
+    search_id = str(uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO tenant_search_history (
+            search_id,
+            created_at,
+            search_data
+        )
+        VALUES (?, ?, ?)
+        """,
+        (
+            search_id,
+            created_at,
+            json.dumps(search_data)
+        )
     )
 
-    if TENANT_SEARCH_HISTORY_FILE.exists():
-        with TENANT_SEARCH_HISTORY_FILE.open(
-            "r",
-            encoding="utf-8"
-        ) as input_file:
-            search_history = json.load(input_file)
-    else:
-        search_history = []
-    search_data = {
-        "search_id": str(uuid4()),
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        **search_data,
-    }
-    search_history.append(search_data)
-
-    json_text = json.dumps(
-        search_history,
-        indent=2
-    )
-
-    TENANT_SEARCH_HISTORY_FILE.write_text(
-        json_text,
-        encoding="utf-8"
-    )
+    connection.commit()
+    connection.close()
 
 
 def get_tenant_search_history():
-    if not TENANT_SEARCH_HISTORY_FILE.exists():
-        return []
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    json_text = TENANT_SEARCH_HISTORY_FILE.read_text(
-        encoding="utf-8"
+    cursor.execute(
+        """
+        SELECT search_id, created_at, search_data
+        FROM tenant_search_history
+        ORDER BY created_at
+        """
     )
 
-    return json.loads(json_text)
+    rows = cursor.fetchall()
+    connection.close()
+
+    search_history = []
+
+    for row in rows:
+        search_data = json.loads(row["search_data"])
+
+        search_history.append(
+            {
+                "search_id": row["search_id"],
+                "created_at": row["created_at"],
+                **search_data
+            }
+        )
+
+    return search_history
+
+
 def delete_tenant_search(search_id: str):
-    search_history = get_tenant_search_history()
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    updated_history = [
-        search
-        for search in search_history
-        if search.get("search_id") != search_id
-    ]
-
-    if len(updated_history) == len(search_history):
-        return False
-
-    json_text = json.dumps(
-        updated_history,
-        indent=2
+    cursor.execute(
+        """
+        DELETE FROM tenant_search_history
+        WHERE search_id = ?
+        """,
+        (search_id,)
     )
 
-    TENANT_SEARCH_HISTORY_FILE.write_text(
-        json_text,
-        encoding="utf-8"
-    )
+    deleted = cursor.rowcount > 0
 
-    return True
+    connection.commit()
+    connection.close()
+
+    return deleted

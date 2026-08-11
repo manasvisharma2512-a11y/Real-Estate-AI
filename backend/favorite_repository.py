@@ -1,50 +1,65 @@
-from pathlib import Path
-import json
-
-FAVORITES_FILE = Path("data/favorites.json")
-
+from backend.database import get_database_connection
+import sqlite3
 
 def get_favorites():
-    if not FAVORITES_FILE.exists():
-        return []
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    json_text = FAVORITES_FILE.read_text(
-        encoding="utf-8"
+    cursor.execute(
+        """
+        SELECT property_id
+        FROM favorites
+        ORDER BY property_id
+        """
     )
 
-    return json.loads(json_text)
+    rows = cursor.fetchall()
+    connection.close()
+
+    return [
+        row["property_id"]
+        for row in rows
+    ]
 
 
 def save_favorite(property_id: int):
-    favorites = get_favorites()
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    if property_id in favorites:
+    try:
+        cursor.execute(
+            """
+            INSERT INTO favorites (property_id)
+            VALUES (?)
+            """,
+            (property_id,)
+        )
+
+        connection.commit()
+        return True
+
+    except sqlite3.IntegrityError:
         return False
 
-    favorites.append(property_id)
+    finally:
+        connection.close()
 
-    FAVORITES_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
 
-    FAVORITES_FILE.write_text(
-        json.dumps(favorites, indent=2),
-        encoding="utf-8"
-    )
-
-    return True
 def delete_favorite(property_id: int):
-    favorites = get_favorites()
+    connection = get_database_connection()
+    cursor = connection.cursor()
 
-    if property_id not in favorites:
-        return False
-
-    favorites.remove(property_id)
-
-    FAVORITES_FILE.write_text(
-        json.dumps(favorites, indent=2),
-        encoding="utf-8"
+    cursor.execute(
+        """
+        DELETE FROM favorites
+        WHERE property_id = ?
+        """,
+        (property_id,)
     )
 
-    return True
+    deleted = cursor.rowcount > 0
+
+    connection.commit()
+    connection.close()
+
+    return deleted
