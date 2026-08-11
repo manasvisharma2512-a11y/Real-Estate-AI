@@ -1,3 +1,6 @@
+from backend.models import UserRegistration
+from backend.security import hash_password
+from backend.user_repository import create_user, get_user_by_email
 from backend.tenant_repository import (
     delete_tenant_search,
     get_tenant_search_history,
@@ -118,3 +121,26 @@ def add_tenant_favorite(property_id: int):
         "message": "Property added to favorites successfully",
         "property_id": property_id
     }
+@router.post("/users/register")
+def register_user(user: UserRegistration):
+    existing_user = get_user_by_email(user.email)
+
+    if existing_user:
+        raise HTTPException(
+            status_code=409,
+            detail="User with this email already exists"
+        )
+
+    password_hash = hash_password(user.password)
+
+    user_id = create_user(
+        email=user.email,
+        password_hash=password_hash
+    )
+
+    return {
+        "message": "User registered successfully",
+        "user_id": user_id,
+        "email": user.email
+    }
+

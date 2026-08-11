@@ -68,6 +68,8 @@ class RecommendationResponse(BaseModel):
     closest_alternatives: list[PropertyRecommendation]
     rejected_properties: list[PropertyRecommendation]
 
+
+
 class Property(BaseModel):
     property_id: int
     property_name: str
@@ -82,3 +84,9 @@ class Property(BaseModel):
     parking: bool
     lift: bool
     wheelchair_access: bool
+
+
+class UserRegistration(BaseModel):
+    email: str
+    password: str = Field(min_length=8)
+

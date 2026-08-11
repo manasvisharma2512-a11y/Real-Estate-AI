@@ -466,3 +466,20 @@ def test_create_user():
 
 
 
+def test_user_registration():
+    response = client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "newuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.json()
+
+    assert response_data["message"] == "User registered successfully"
+    assert response_data["email"] == "newuser@example.com"
+    assert response_data["user_id"] is not None
+
