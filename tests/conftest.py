@@ -1,16 +1,13 @@
-
 import pytest
 
-import backend.favorite_repository as favorite_repository
-import backend.tenant_repository as tenant_repository
+import backend.database as database
 
 
 @pytest.fixture(autouse=True)
-def use_temporary_data_files(tmp_path):
-    tenant_history_file = tmp_path / "tenant_search_history.json"
-    favorites_file = tmp_path / "favorites.json"
+def use_temporary_database(tmp_path):
+    database.DATABASE_FILE = tmp_path / "test_real_estate.db"
 
-    tenant_repository.TENANT_SEARCH_HISTORY_FILE = tenant_history_file
-    favorite_repository.FAVORITES_FILE = favorites_file
+    database.initialize_database()
 
     yield
+
