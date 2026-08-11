@@ -436,3 +436,14 @@ def test_remove_property_from_favorites():
     assert response.json()["message"] == (
         "Property removed from favorites successfully"
     )
+from backend.user_repository import create_user
+
+
+def test_create_user():
+    user_id = create_user(
+        email="testuser@example.com",
+        password_hash="hashed-password"
+    )
+
+    assert user_id is not None
+
