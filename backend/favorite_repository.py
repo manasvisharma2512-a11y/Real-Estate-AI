@@ -1,7 +1,7 @@
-from backend.database import get_database_connection
 import sqlite3
 
-def get_favorites():
+from backend.database import get_database_connection
+def get_favorites(user_id: int):
     connection = get_database_connection()
     cursor = connection.cursor()
 
@@ -9,8 +9,10 @@ def get_favorites():
         """
         SELECT property_id
         FROM favorites
+        WHERE user_id = ?
         ORDER BY property_id
-        """
+        """,
+        (user_id,)
     )
 
     rows = cursor.fetchall()
@@ -20,19 +22,23 @@ def get_favorites():
         row["property_id"]
         for row in rows
     ]
-
-
-def save_favorite(property_id: int):
+def save_favorite(user_id: int, property_id: int):
     connection = get_database_connection()
     cursor = connection.cursor()
 
     try:
         cursor.execute(
             """
-            INSERT INTO favorites (property_id)
-            VALUES (?)
+            INSERT INTO favorites (
+                user_id,
+                property_id
+            )
+            VALUES (?, ?)
             """,
-            (property_id,)
+            (
+                user_id,
+                property_id
+            )
         )
 
         connection.commit()
@@ -44,17 +50,20 @@ def save_favorite(property_id: int):
     finally:
         connection.close()
 
-
-def delete_favorite(property_id: int):
+def delete_favorite(user_id: int, property_id: int):
     connection = get_database_connection()
     cursor = connection.cursor()
 
     cursor.execute(
         """
         DELETE FROM favorites
-        WHERE property_id = ?
+        WHERE user_id = ?
+        AND property_id = ?
         """,
-        (property_id,)
+        (
+            user_id,
+            property_id
+        )
     )
 
     deleted = cursor.rowcount > 0

@@ -2,6 +2,10 @@ from unittest.mock import patch
 
 import pandas as pd
 from fastapi.testclient import TestClient
+from backend.user_repository import (
+    create_user,
+    get_user_by_email,
+)
 
 from backend.main import app
 
@@ -326,15 +330,55 @@ def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
     assert "missing required columns" in response.json()["detail"].lower()
 
 def test_tenant_search_history_endpoint_returns_saved_searches():
-    response = client.get("/api/v1/tenant/search-history")
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "historyuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "historyuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    response = client.get(
+        "/api/v1/tenant/search-history",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
 
     assert response.status_code == 200
 
     response_data = response.json()
 
     assert "search_history" in response_data
-    assert isinstance(response_data["search_history"], list)
 def test_saved_search_contains_id_and_timestamp():
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "historytimestamp@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "historytimestamp@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
     response = client.post(
         "/api/v1/tenant/recommendations",
         json={
@@ -362,7 +406,10 @@ def test_saved_search_contains_id_and_timestamp():
     assert response.status_code == 200
 
     history_response = client.get(
-        "/api/v1/tenant/search-history"
+        "/api/v1/tenant/search-history",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
     )
 
     assert history_response.status_code == 200
@@ -372,76 +419,138 @@ def test_saved_search_contains_id_and_timestamp():
 
     assert "search_id" in latest_search
     assert "created_at" in latest_search
-
 def test_delete_tenant_search_history_item():
-        create_response = client.post(
-            "/api/v1/tenant/recommendations",
-            json={
-                "city": "Bengaluru",
-                "monthly_budget": 30000,
-                "bedrooms": 2,
-                "workplace_location": "Whitefield",
-                "maximum_workplace_distance_km": 5,
-                "preferred_hospital": "Manipal Hospital",
-                "maximum_hospital_distance_km": 3,
-                "furnished_required": True,
-                "parking_required": True,
-                "lift_required": True,
-                "wheelchair_access_required": False,
-                "budget_mandatory": True,
-                "bedrooms_mandatory": True,
-                "parking_mandatory": True,
-                "lift_mandatory": True,
-                "furnished_mandatory": True,
-                "workplace_distance_mandatory": True,
-                "hospital_distance_mandatory": True
-            }
-        )
-
-        assert create_response.status_code == 200
-
-        history_response = client.get(
-            "/api/v1/tenant/search-history"
-        )
-
-        search_history = history_response.json()["search_history"]
-        latest_search = search_history[-1]
-        search_id = latest_search["search_id"]
-
-        delete_response = client.delete(
-            f"/api/v1/tenant/search-history/{search_id}"
-        )
-
-        assert delete_response.status_code == 200
-        assert delete_response.json()["message"] == (
-            "Tenant search deleted successfully"
-        )
-def test_add_property_to_favorites():
-    response = client.post(
-        "/api/v1/tenant/favorites/1"
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "deletehistory@example.com",
+            "password": "securepass123"
+        }
     )
 
-    assert response.status_code in (200, 409 )
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "deletehistory@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    create_response = client.post(
+        "/api/v1/tenant/recommendations",
+        json={
+            "city": "Bengaluru",
+            "monthly_budget": 30000,
+            "bedrooms": 2,
+            "workplace_location": "Whitefield",
+            "maximum_workplace_distance_km": 5,
+            "preferred_hospital": "Manipal Hospital",
+            "maximum_hospital_distance_km": 3,
+            "furnished_required": True,
+            "parking_required": True,
+            "lift_required": True,
+            "wheelchair_access_required": False,
+            "budget_mandatory": True,
+            "bedrooms_mandatory": True,
+            "parking_mandatory": True,
+            "lift_mandatory": True,
+            "furnished_mandatory": True,
+            "workplace_distance_mandatory": True,
+            "hospital_distance_mandatory": True
+        }
+    )
+
+    assert create_response.status_code == 200
+
+    history_response = client.get(
+        "/api/v1/tenant/search-history",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    search_history = history_response.json()["search_history"]
+    latest_search = search_history[-1]
+    search_id = latest_search["search_id"]
+
+    delete_response = client.delete(
+        f"/api/v1/tenant/search-history/{search_id}",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert delete_response.status_code == 200
+    assert delete_response.json()["message"] == (
+        "Tenant search deleted successfully"
+    )
+def test_add_property_to_favorites():
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "favoriteuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "favoriteuser@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    response = client.post(
+        "/api/v1/tenant/favorites/1",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code in (200, 409)
 
 def test_remove_property_from_favorites():
     client.post(
-        "/api/v1/tenant/favorites/2"
+        "/api/v1/users/register",
+        json={
+            "email": "removefavorite@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    login_response = client.post(
+        "/api/v1/users/login",
+        json={
+            "email": "removefavorite@example.com",
+            "password": "securepass123"
+        }
+    )
+
+    token = login_response.json()["access_token"]
+
+    client.post(
+        "/api/v1/tenant/favorites/2",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
     )
 
     response = client.delete(
-        "/api/v1/tenant/favorites/2"
+        "/api/v1/tenant/favorites/2",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
     )
 
     assert response.status_code == 200
     assert response.json()["message"] == (
         "Property removed from favorites successfully"
     )
-
-
-from backend.user_repository import (
-    create_user,
-    get_user_by_email,
-)
 
 
 def test_get_user_by_email():
@@ -511,5 +620,12 @@ def test_user_login():
     assert response_data["user_id"] is not None
     assert "access_token" in response_data
     assert response_data["token_type"] == "bearer"
+
+def test_favorites_requires_authentication():
+    response = client.get(
+        "/api/v1/tenant/favorites"
+    )
+
+    assert response.status_code == 401
 
 

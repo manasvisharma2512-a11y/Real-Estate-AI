@@ -1,5 +1,5 @@
 from backend.models import UserRegistration
-from backend.security import create_access_token,hash_password, verify_password
+from backend.security import create_access_token,hash_password,decode_access_token, verify_password
 from backend.user_repository import create_user, get_user_by_email
 from backend.tenant_repository import (
     delete_tenant_search,
@@ -12,7 +12,8 @@ from backend.favorite_repository import (
     save_favorite,
 )
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from backend.models import (
     Property,
@@ -25,7 +26,27 @@ from backend.recommendation_service import recommend_properties
 
 
 router = APIRouter(prefix="/api/v1")
+security = HTTPBearer()
 
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+):
+    try:
+        payload = decode_access_token(
+            credentials.credentials
+        )
+
+        return {
+            "user_id": int(payload["sub"]),
+            "email": payload["email"],
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token",
+        )
 
 @router.get("/")
 def home():
@@ -41,12 +62,18 @@ def save_tenant_preferences(preferences: TenantPreferences):
         "preferences": preferences
     }
 @router.get("/tenant/search-history")
-def get_search_history():
+def get_search_history(
+    _current_user: dict = Depends(get_current_user),
+):
     return {
         "search_history": get_tenant_search_history()
     }
+
 @router.delete("/tenant/search-history/{search_id}")
-def delete_search_history_item(search_id: str):
+def delete_search_history_item(
+    search_id: str,
+    _current_user: dict = Depends(get_current_user),
+):
     deleted = delete_tenant_search(search_id)
 
     if not deleted:
@@ -57,6 +84,26 @@ def delete_search_history_item(search_id: str):
 
     return {
         "message": "Tenant search deleted successfully"
+    }
+@router.delete("/tenant/favorites/{property_id}")
+def remove_tenant_favorite(
+    property_id: int,
+    _current_user: dict = Depends(get_current_user),
+):
+    deleted = delete_favorite(
+        _current_user["user_id"],
+        property_id
+    )
+
+    if not deleted:
+        raise HTTPException(
+            status_code=404,
+            detail="Property is not in favorites"
+        )
+
+    return {
+        "message": "Property removed from favorites successfully",
+        "property_id": property_id
     }
 
 @router.get(
@@ -89,13 +136,23 @@ def get_property_recommendations(preferences: TenantPreferences):
         ) from error
 
 @router.get("/tenant/favorites")
-def get_tenant_favorites():
+def get_tenant_favorites(
+    _current_user: dict = Depends(get_current_user),
+):
     return {
-        "favorites": get_favorites()
+        "favorites": get_favorites(
+        _current_user["user_id"]
+        )
     }
 @router.delete("/tenant/favorites/{property_id}")
-def remove_tenant_favorite(property_id: int):
-    deleted = delete_favorite(property_id)
+def remove_tenant_favorite(
+    property_id: int,
+    _current_user: dict = Depends(get_current_user),
+):
+    deleted = delete_favorite(
+        _current_user["user_id"],
+        property_id
+    )
 
     if not deleted:
         raise HTTPException(
@@ -109,9 +166,14 @@ def remove_tenant_favorite(property_id: int):
     }
 
 @router.post("/tenant/favorites/{property_id}")
-def add_tenant_favorite(property_id: int):
-    saved = save_favorite(property_id)
-
+def add_tenant_favorite(
+         property_id: int,
+         _current_user: dict = Depends(get_current_user),
+    ):
+    saved = save_favorite(
+        _current_user["user_id"],
+        property_id
+    )
     if not saved:
         raise HTTPException(
             status_code=409,

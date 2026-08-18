@@ -33,7 +33,10 @@ def initialize_database():
     cursor.execute(
         """
         CREATE TABLE IF NOT EXISTS favorites (
-            property_id INTEGER PRIMARY KEY
+            user_id INTEGER NOT NULL,
+            property_id INTEGER NOT NULL,
+            PRIMARY KEY (user_id, property_id),
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
         )
         """
     )
@@ -46,5 +49,33 @@ def initialize_database():
         )
         """
     )
+    cursor.execute(
+        """
+        PRAGMA table_info(favorites)
+        """
+    )
+
+    favorite_columns = [
+        row["name"]
+        for row in cursor.fetchall()
+    ]
+
+    if "user_id" not in favorite_columns:
+        cursor.execute(
+            """
+            DROP TABLE IF EXISTS favorites
+            """
+        )
+
+        cursor.execute(
+            """
+            CREATE TABLE favorites (
+                user_id INTEGER NOT NULL,
+                property_id INTEGER NOT NULL,
+                PRIMARY KEY (user_id, property_id),
+                FOREIGN KEY (user_id) REFERENCES users(user_id)
+            )
+            """
+        )
     connection.commit()
     connection.close()
