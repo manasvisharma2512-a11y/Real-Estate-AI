@@ -5,7 +5,7 @@ from uuid import uuid4
 from backend.database import get_database_connection
 
 
-def save_tenant_search(search_data: dict):
+def save_tenant_search(user_id: int, search_data: dict):
     search_id = str(uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
 
@@ -16,13 +16,15 @@ def save_tenant_search(search_data: dict):
         """
         INSERT INTO tenant_search_history (
             search_id,
+            user_id,
             created_at,
             search_data
         )
-        VALUES (?, ?, ?)
+        VALUES (?, ?, ?, ?)
         """,
         (
             search_id,
+            user_id,
             created_at,
             json.dumps(search_data)
         )
@@ -31,8 +33,7 @@ def save_tenant_search(search_data: dict):
     connection.commit()
     connection.close()
 
-
-def get_tenant_search_history():
+def get_tenant_search_history(user_id: int):
     connection = get_database_connection()
     cursor = connection.cursor()
 
@@ -40,10 +41,12 @@ def get_tenant_search_history():
         """
         SELECT search_id, created_at, search_data
         FROM tenant_search_history
+        WHERE user_id = ?
         ORDER BY created_at
-        """
-    )
+        """,
+        (user_id,)
 
+    )
     rows = cursor.fetchall()
     connection.close()
 
@@ -62,17 +65,20 @@ def get_tenant_search_history():
 
     return search_history
 
-
-def delete_tenant_search(search_id: str):
+def delete_tenant_search(user_id: int, search_id: str):
     connection = get_database_connection()
     cursor = connection.cursor()
 
     cursor.execute(
         """
         DELETE FROM tenant_search_history
-        WHERE search_id = ?
+        WHERE user_id = ?
+        AND search_id = ?
         """,
-        (search_id,)
+        (
+            user_id,
+            search_id
+        )
     )
 
     deleted = cursor.rowcount > 0

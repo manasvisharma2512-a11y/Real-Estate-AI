@@ -24,8 +24,10 @@ def initialize_database():
         """
         CREATE TABLE IF NOT EXISTS tenant_search_history (
             search_id TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
             created_at TEXT NOT NULL,
-            search_data TEXT NOT NULL
+            search_data TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(user_id)
         )
         """
     )

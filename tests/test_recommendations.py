@@ -1,3 +1,4 @@
+
 from unittest.mock import patch
 
 import pandas as pd
@@ -18,9 +19,10 @@ def test_home_endpoint_is_running():
         "message": "Real Estate AI backend is running successfully"
     }
 
-def test_recommendations_endpoint_returns_success():
+def test_recommendations_endpoint_returns_success(auth_headers):
     response = client.post(
         "/api/v1/tenant/recommendations",
+        headers=auth_headers,
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -52,9 +54,10 @@ def test_recommendations_endpoint_returns_success():
     assert "rejected_properties" in response_data
     assert "closest_alternatives" in response_data
 
-def test_rejected_property_contains_suggested_changes():
+def test_rejected_property_contains_suggested_changes(auth_headers):
         response = client.post(
             "/api/v1/tenant/recommendations",
+            headers=auth_headers,
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 20000,
@@ -85,9 +88,10 @@ def test_rejected_property_contains_suggested_changes():
         assert closest_alternative["recommendation_status"] == "Rejected"
         assert len(closest_alternative["suggested_changes"]) > 0
 
-def test_hospital_distance_suggestion_is_returned():
+def test_hospital_distance_suggestion_is_returned(auth_headers):
             response = client.post(
                 "/api/v1/tenant/recommendations",
+                headers=auth_headers,
                 json={
                     "city": "Bengaluru",
                     "monthly_budget": 40000,
@@ -121,9 +125,10 @@ def test_hospital_distance_suggestion_is_returned():
             )
 
 
-def test_furnishing_suggestion_is_returned():
+def test_furnishing_suggestion_is_returned(auth_headers):
     response = client.post(
         "/api/v1/tenant/recommendations",
+        headers=auth_headers,
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -162,9 +167,10 @@ def test_furnishing_suggestion_is_returned():
         for suggestion in city_comfort_homes["suggested_changes"]
     )
 
-def test_parking_suggestion_is_returned():
+def test_parking_suggestion_is_returned(auth_headers):
         response = client.post(
             "/api/v1/tenant/recommendations",
+            headers=auth_headers,
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 40000,
@@ -201,9 +207,10 @@ def test_parking_suggestion_is_returned():
             "parking" in suggestion.lower()
             for suggestion in peaceful_heights["suggested_changes"]
       )
-def test_wheelchair_access_suggestion_is_returned():
+def test_wheelchair_access_suggestion_is_returned(auth_headers):
     response = client.post(
         "/api/v1/tenant/recommendations",
+        headers=auth_headers,
         json={
             "city": "Bengaluru",
             "monthly_budget": 40000,
@@ -236,7 +243,7 @@ def test_wheelchair_access_suggestion_is_returned():
         "wheelchair" in suggestion.lower()
         for suggestion in rejected_property["suggested_changes"]
     )
-def test_lift_suggestion_is_returned():
+def test_lift_suggestion_is_returned(auth_headers):
     test_properties = pd.DataFrame(
         [
             {
@@ -264,6 +271,7 @@ def test_lift_suggestion_is_returned():
 
         response = client.post(
             "/api/v1/tenant/recommendations",
+            headers=auth_headers,
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 40000,
@@ -295,7 +303,7 @@ def test_lift_suggestion_is_returned():
         "lift" in suggestion.lower()
         for suggestion in rejected_property["suggested_changes"]
     )
-def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
+def test_recommendations_endpoint_returns_clear_error_for_invalid_csv(auth_headers):
     with patch(
         "backend.recommendation_service.get_all_properties",
         side_effect=ValueError(
@@ -304,6 +312,7 @@ def test_recommendations_endpoint_returns_clear_error_for_invalid_csv():
     ):
         response = client.post(
             "/api/v1/tenant/recommendations",
+            headers=auth_headers,
             json={
                 "city": "Bengaluru",
                 "monthly_budget": 30000,
@@ -381,6 +390,9 @@ def test_saved_search_contains_id_and_timestamp():
 
     response = client.post(
         "/api/v1/tenant/recommendations",
+        headers={
+            "Authorization": f"Bearer {token}"
+        },
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -440,6 +452,9 @@ def test_delete_tenant_search_history_item():
 
     create_response = client.post(
         "/api/v1/tenant/recommendations",
+        headers={
+            "Authorization": f"Bearer {token}"
+        },
         json={
             "city": "Bengaluru",
             "monthly_budget": 30000,
@@ -627,5 +642,3 @@ def test_favorites_requires_authentication():
     )
 
     assert response.status_code == 401
-
-

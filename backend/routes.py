@@ -66,7 +66,9 @@ def get_search_history(
     _current_user: dict = Depends(get_current_user),
 ):
     return {
-        "search_history": get_tenant_search_history()
+        "search_history": get_tenant_search_history(
+            _current_user["user_id"]
+        )
     }
 
 @router.delete("/tenant/search-history/{search_id}")
@@ -74,7 +76,10 @@ def delete_search_history_item(
     search_id: str,
     _current_user: dict = Depends(get_current_user),
 ):
-    deleted = delete_tenant_search(search_id)
+    deleted = delete_tenant_search(
+        _current_user["user_id"],
+        search_id
+    )
 
     if not deleted:
         raise HTTPException(
@@ -125,9 +130,15 @@ def get_properties():
     "/tenant/recommendations",
     response_model=RecommendationResponse
 )
-def get_property_recommendations(preferences: TenantPreferences):
+def get_property_recommendations(
+    preferences: TenantPreferences,
+    _current_user: dict = Depends(get_current_user),
+):
     try:
-        save_tenant_search(preferences.model_dump())
+        save_tenant_search(
+            _current_user["user_id"],
+            preferences.model_dump()
+        )
         return recommend_properties(preferences)
     except ValueError as error:
         raise HTTPException(
