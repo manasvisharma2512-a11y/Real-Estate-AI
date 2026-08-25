@@ -1,6 +1,51 @@
-property_id,property_name,city,locality,monthly_rent,bedrooms,bathrooms,workplace_distance_km,hospital_distance_km,furnished,parking,lift,wheelchair_access
-1,Green View Apartment,Bengaluru,Whitefield,28000,2,2,6,3,true,true,true,false
-2,Lake Side Residency,Bengaluru,Marathahalli,32000,2,2,8,4,true,true,true,true
-3,City Comfort Homes,Bengaluru,KR Puram,24000,2,1,11,2,false,true,true,false
-4,Sunrise Residency,Bengaluru,Indiranagar,38000,2,2,12,5,true,true,true,true
-5,Peaceful Heights,Bengaluru,Whitefield,30000,2,2,4,6,true,false,true,false
+property_id,property_name,property_type,city,locality,monthly_rent,bedrooms,bathrooms,area_sqft,workplace_distance_km,hospital_distance_km,furnished,parking,lift,wheelchair_access,security,power_backup,gym,swimming_pool,balcony,pet_friendly
+1,Green View Apartment,Apartment,Bengaluru,Whitefield,28000,2,2,1100,6,3,true,true,true,false,true,true,true,false,true,true
+2,Lake Side Residency,Apartment,Bengaluru,Marathahalli,32000,2,2,1200,8,4,true,true,true,true,true,true,true,true,true,false
+3,City Comfort Homes,Apartment,Bengaluru,KR Puram,24000,2,1,950,11,2,false,true,true,false,true,true,false,false,true,true
+4,Sunrise Residency,Apartment,Bengaluru,Indiranagar,38000,2,2,1250,12,5,true,true,true,true,true,true,true,false,true,true
+5,Peaceful Heights,Apartment,Bengaluru,Whitefield,30000,2,2,1150,4,6,true,false,true,false,true,true,true,false,true,true
+6,Prestige Garden Flat,Apartment,Bengaluru,Sarjapur Road,42000,3,3,1650,10,4,true,true,true,true,true,true,true,true,true,true
+7,Electronic City Comfort,Apartment,Bengaluru,Electronic City,22000,1,1,700,3,5,true,true,true,false,true,true,true,true,true,false
+8,Hebbal Skyline Apartment,Apartment,Bengaluru,Hebbal,48000,3,3,1800,9,3,true,true,true,true,true,true,true,true,true,true
+9,Jayanagar Family Flat,Apartment,Bengaluru,Jayanagar,36000,3,2,1500,8,2,false,true,true,true,true,true,false,false,true,true
+10,HSR Urban Apartment,Apartment,Bengaluru,HSR Layout,35000,2,2,1200,5,4,true,true,true,true,true,true,true,false,true,true
+11,Koramangala Premium Flat,Apartment,Bengaluru,Koramangala,52000,3,3,1700,4,3,true,true,true,true,true,true,true,true,true,true
+12,Yelahanka Affordable Flat,Apartment,Bengaluru,Yelahanka,20000,2,2,1050,13,4,false,true,true,false,true,true,false,false,true,true
+13,Bannerghatta Garden Homes,Apartment,Bengaluru,Bannerghatta Road,29000,2,2,1150,10,2,true,true,true,true,true,true,true,true,true,true
+14,Mahadevapura Tech Residency,Apartment,Bengaluru,Mahadevapura,33000,2,2,1200,3,5,true,true,true,false,true,true,true,false,true,false
+15,Brookefield Executive Flat,Apartment,Bengaluru,Brookefield,39000,3,2,1450,4,3,true,true,true,true,true,true,true,true,true,true
+16,Whitefield Independent Home,Independent House,Bengaluru,Whitefield,45000,3,3,1900,7,4,false,true,false,false,true,true,false,false,true,true
+17,Jayanagar Independent House,Independent House,Bengaluru,Jayanagar,55000,4,3,2200,9,2,true,true,false,true,true,true,false,false,true,true
+18,HSR Family House,Independent House,Bengaluru,HSR Layout,50000,3,3,2000,6,4,true,true,false,false,true,true,false,false,true,true
+19,Indiranagar Heritage House,Independent House,Bengaluru,Indiranagar,70000,4,4,2600,5,3,true,true,false,false,true,true,false,false,true,true
+20,Yelahanka Spacious House,Independent House,Bengaluru,Yelahanka,38000,3,3,2100,14,5,false,true,false,true,true,true,false,false,true,true
+21,Sarjapur Green Villa,Villa,Bengaluru,Sarjapur Road,65000,4,4,2800,11,5,true,true,false,true,true,true,true,true,true,true
+22,Whitefield Luxury Villa,Villa,Bengaluru,Whitefield,85000,4,5,3200,8,4,true,true,false,true,true,true,true,true,true,true
+23,Devanahalli Premium Villa,Villa,Bengaluru,Devanahalli,60000,3,4,2600,25,6,true,true,false,false,true,true,true,true,true,true
+24,Yelahanka Garden Villa,Villa,Bengaluru,Yelahanka,72000,4,4,3000,16,5,true,true,false,true,true,true,true,true,true,true
+25,Bannerghatta Family Villa,Villa,Bengaluru,Bannerghatta Road,68000,4,4,2900,12,3,true,true,false,true,true,true,true,true,true,true
+26,Devanahalli Green Farmhouse,Farmhouse,Bengaluru,Devanahalli,75000,4,4,4500,30,8,true,true,false,false,true,true,false,true,true,true
+27,Nandi Road Weekend Farmhouse,Farmhouse,Bengaluru,Devanahalli,90000,5,5,5200,35,10,true,true,false,false,true,true,false,true,true,true
+28,Hesaraghatta Nature Farmhouse,Farmhouse,Bengaluru,Hesaraghatta,65000,3,3,4000,28,9,true,true,false,false,true,true,false,false,true,true
+29,Prestige Gated Society Home,Gated Society Apartment,Bengaluru,Whitefield,50000,3,3,1750,6,3,true,true,true,true,true,true,true,true,true,true
+30,Sobha Community Residence,Gated Society Apartment,Bengaluru,Sarjapur Road,47000,3,3,1650,9,4,true,true,true,true,true,true,true,true,true,true
+31,Brigade Family Society Flat,Gated Society Apartment,Bengaluru,Hebbal,52000,3,3,1800,8,2,true,true,true,true,true,true,true,true,true,true
+32,Electronic City Smart Society,Gated Society Apartment,Bengaluru,Electronic City,34000,2,2,1250,3,4,true,true,true,true,true,true,true,true,true,true
+33,Whitefield Serviced Residence,Serviced Apartment,Bengaluru,Whitefield,55000,2,2,1100,4,3,true,true,true,true,true,true,true,true,true,false
+34,Koramangala Executive Stay,Serviced Apartment,Bengaluru,Koramangala,60000,2,2,1150,3,2,true,true,true,true,true,true,true,true,true,false
+35,Indiranagar Business Residence,Serviced Apartment,Bengaluru,Indiranagar,58000,1,1,850,4,3,true,true,true,true,true,true,true,false,true,false
+36,HSR CoLiving Premium,Co-Living,Bengaluru,HSR Layout,18000,1,1,450,3,4,true,false,true,false,true,true,true,false,false,false
+37,Electronic City CoLiving Hub,Co-Living,Bengaluru,Electronic City,14000,1,1,400,2,5,true,false,true,false,true,true,true,false,false,false
+38,Whitefield Professional PG,PG,Bengaluru,Whitefield,16000,1,1,350,3,3,true,false,true,false,true,true,false,false,false,false
+39,Marathahalli Executive PG,PG,Bengaluru,Marathahalli,15000,1,1,380,4,4,true,false,true,false,true,true,true,false,false,false
+40,Hebbal Luxury Penthouse,Penthouse,Bengaluru,Hebbal,120000,4,5,3800,8,2,true,true,true,true,true,true,true,true,true,true
+41,Indiranagar Sky Penthouse,Penthouse,Bengaluru,Indiranagar,140000,4,5,4000,5,3,true,true,true,true,true,true,true,true,true,true
+42,UB City Luxury Residence,Luxury Apartment,Bengaluru,Central Bengaluru,150000,4,5,4200,6,2,true,true,true,true,true,true,true,true,true,true
+43,MG Road Premium Residence,Luxury Apartment,Bengaluru,MG Road,110000,3,4,2800,4,2,true,true,true,true,true,true,true,true,true,true
+44,Whitefield Extended Stay Hotel,Hotel,Bengaluru,Whitefield,70000,1,1,650,4,3,true,true,true,true,true,true,true,true,false,false
+45,Electronic City Business Hotel,Hotel,Bengaluru,Electronic City,52000,1,1,600,2,4,true,true,true,true,true,true,true,true,false,false
+46,Hebbal Executive Hotel Suite,Hotel,Bengaluru,Hebbal,80000,1,1,750,7,2,true,true,true,true,true,true,true,true,true,false
+47,JP Nagar Family Apartment,Apartment,Bengaluru,JP Nagar,27000,2,2,1100,9,3,false,true,true,true,true,true,false,false,true,true
+48,BTM Layout Budget Flat,Apartment,Bengaluru,BTM Layout,23000,2,1,900,5,4,false,false,true,false,true,true,false,false,true,true
+49,RR Nagar Family Residence,Apartment,Bengaluru,Rajarajeshwari Nagar,26000,2,2,1200,12,3,true,true,true,false,true,true,true,false,true,true
+50,Kanakapura Road Society Home,Gated Society Apartment,Bengaluru,Kanakapura Road,36000,3,2,1550,13,4,true,true,true,true,true,true,true,true,true,true

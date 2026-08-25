@@ -1,4 +1,3 @@
-
 from unittest.mock import patch
 
 import pandas as pd
@@ -11,6 +10,8 @@ from backend.user_repository import (
 from backend.main import app
 
 client = TestClient(app)
+
+
 def test_home_endpoint_is_running():
     response = client.get("/api/v1/")
 
@@ -49,7 +50,7 @@ def test_recommendations_endpoint_returns_success(auth_headers):
 
     response_data = response.json()
 
-    assert response_data["total_properties_checked"] == 5
+    assert response_data["total_properties_checked"] == 50
     assert "eligible_properties" in response_data
     assert "rejected_properties" in response_data
     assert "closest_alternatives" in response_data
@@ -117,12 +118,17 @@ def test_hospital_distance_suggestion_is_returned(auth_headers):
             assert response.status_code == 200
 
             response_data = response.json()
-            first_alternative = response_data["closest_alternatives"][0]
 
-            assert any(
-                "hospital distance" in suggestion.lower()
-                for suggestion in first_alternative["suggested_changes"]
-            )
+            hospital_distance_rejections = [
+                property_item
+                for property_item in response_data["rejected_properties"]
+                if any(
+                    "hospital distance" in suggestion.lower()
+                    for suggestion in property_item["suggested_changes"]
+                )
+            ]
+
+            assert hospital_distance_rejections
 
 
 def test_furnishing_suggestion_is_returned(auth_headers):
@@ -249,17 +255,25 @@ def test_lift_suggestion_is_returned(auth_headers):
             {
                 "property_id": 99,
                 "property_name": "Test No Lift Home",
+                "property_type": "Apartment",
                 "city": "Bengaluru",
                 "locality": "Test Area",
                 "monthly_rent": 25000,
                 "bedrooms": 2,
                 "bathrooms": 2,
+                "area_sqft": 1100,
                 "workplace_distance_km": 5,
                 "hospital_distance_km": 3,
                 "furnished": True,
                 "parking": True,
                 "lift": False,
                 "wheelchair_access": True,
+                "security": True,
+                "power_backup": True,
+                "gym": False,
+                "swimming_pool": False,
+                "balcony": True,
+                "pet_friendly": True,
             }
         ]
     )

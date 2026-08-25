@@ -33,20 +33,32 @@ class TenantPreferences(BaseModel):
     workplace_distance_mandatory: bool = False
     hospital_distance_mandatory: bool = False
 
+
 class PropertyRecommendation(BaseModel):
     property_id: int
     property_name: str
+    property_type: str
     city: str
     locality: str
     monthly_rent: float
     bedrooms: int
     bathrooms: int
+    area_sqft: int
+
     workplace_distance_km: float
     hospital_distance_km: float
+
     furnished: bool
     parking: bool
     lift: bool
     wheelchair_access: bool
+
+    security: bool
+    power_backup: bool
+    gym: bool
+    swimming_pool: bool
+    balcony: bool
+    pet_friendly: bool
 
     suitability_score: int
     recommendation_status: str
@@ -69,27 +81,47 @@ class RecommendationResponse(BaseModel):
     rejected_properties: list[PropertyRecommendation]
 
 
-
 class Property(BaseModel):
     property_id: int
     property_name: str
+    property_type: str
     city: str
     locality: str
     monthly_rent: float
     bedrooms: int
     bathrooms: int
+    area_sqft: int
+
     workplace_distance_km: float
     hospital_distance_km: float
+
     furnished: bool
     parking: bool
     lift: bool
     wheelchair_access: bool
+
+    security: bool
+    power_backup: bool
+    gym: bool
+    swimming_pool: bool
+    balcony: bool
+    pet_friendly: bool
 
 
 class UserRegistration(BaseModel):
     email: str
     password: str = Field(min_length=8)
 
+
 class UserLogin(BaseModel):
     email: str
     password: str
+
+class AIAssistantRequest(BaseModel):
+    message: str = Field(min_length=1)
+
+
+class AIAssistantResponse(BaseModel):
+    answer: str
+    parsed_preferences: dict
+    retrieved_properties: list[dict]

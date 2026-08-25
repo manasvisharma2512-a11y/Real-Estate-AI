@@ -1,5 +1,5 @@
 # Virtual environment
-.venv/git rm -r --cached .idea
+.venv/
 
 # Python cache files
 __pycache__/
@@ -13,3 +13,13 @@ __pycache__/
 
 # Environment files
 .env
+
+# Local database
+data/real_estate.db
+
+# ChromaDB generated vector database
+data/chroma/
+
+# Frontend generated files
+frontend/node_modules/
+frontend/dist/
